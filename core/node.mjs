@@ -3,6 +3,7 @@ import { statementKinds, texPackages, texOptions, renderStatementOpen } from './
 import MarkdownIt from 'markdown-it';
 import footnote from 'markdown-it-footnote';
 import { statements } from './statements.mjs';
+import { latexBlocks } from './latex-blocks.mjs';
 import { htmlImages } from './images.mjs';
 import { highlights } from './highlights.mjs';
 import { citations } from './citations.mjs';
@@ -26,7 +27,7 @@ RegisterHTMLHandler(adaptor);
 export { escape } from './math-syntax.mjs';
 
 export async function renderMarkdown(source, { resolveLink = x => x, renderCode, references: referenceOptions = {}, loadBibliography } = {}) {
-  const md = new MarkdownIt({ html: false, linkify: true }).use(footnote).use(mathPlugin).use(htmlImages).use(highlights);
+  const md = new MarkdownIt({ html: false, linkify: true }).use(footnote).use(mathPlugin).use(latexBlocks).use(htmlImages).use(highlights);
   // The host owns code highlighting. Without a host, keep standard Markdown
   // pre/code output; no independent highlighter, toolbar or code styles.
   if (renderCode) {

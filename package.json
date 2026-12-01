@@ -1,6 +1,6 @@
 {
   "name": "hexo-math-enhance",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Optional mathematical Markdown rendering for Hexo",
   "main": "index.js",
   "license": "UNLICENSED",

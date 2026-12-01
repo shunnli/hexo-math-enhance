@@ -7,5 +7,6 @@ export function countWords(text) {
 export function countMarkdownWords(tokens) {
   const text = tokens.filter(token => token.type === 'inline').flatMap(token => token.children || [])
     .map(token => token.type === 'text' ? token.content : ' ').join(' ');
-  return countWords(text);
+  const blocks = tokens.filter(token => token.type === 'latex_block').map(token => token.meta.prose).join(' ');
+  return countWords(text + ' ' + blocks);
 }

@@ -1,8 +1,8 @@
 # Hexo Math Enhance
 
-Add **math, theorem environments, and references** to Hexo. MathJax 4 renders formulas to SVG at build time, with equation numbering, cross-references, and centered navigation.
+Add **math, theorem environments, LaTeX tables, algorithms, and references** to Hexo. MathJax 4 renders formulas to SVG at build time, with equation numbering, cross-references, and centered navigation.
 
-[Syntax guide](SYNTAX.md) · [Complete example](examples/quickstart/quickstart.md)
+[Syntax guide](SYNTAX.md) · [Quickstart](examples/quickstart/quickstart.md)
 
 ## 📦 Installation
 
@@ -93,7 +93,7 @@ If $x<0$, then $x^2=(-x)^2\geq 0$; the remaining case is immediate.
 {% theorem end %}
 ```
 
-Environments can nest. Put markers on separate lines; theorems are not numbered automatically. See the [syntax guide](SYNTAX.md#2-theorems-proofs-and-other-statements) for `lemma`, `definition`, `remark`, and other environments.
+Environments can nest. Put markers on separate lines; theorems are not numbered automatically. Other environments include `lemma`, `definition`, and `remark`.
 
 Statements keep your theme's fonts by default, with inline headings, thin colored frames, and pale backgrounds inspired by mathematical notes. Set `statement_font` under `math_enhance` in your blog's `_config.yml` to a CSS font-family list, for example `statement_font: 'Georgia, "Times New Roman", serif'`. An empty string (the default) keeps the theme fonts. Fonts must be available on the reader's device or loaded by your theme. This setting does not change MathJax formula fonts. Proofs, solutions, remarks, and notes remain unboxed. Narrow screens use tighter padding; long formulas still scroll within their blocks. Dark colors follow `data-theme="dark"` (including Butterfly), or the system preference when no explicit light/dark theme is set on the root element.
 
@@ -107,6 +107,41 @@ Override the CSS variables in your theme's custom stylesheet to adjust the appea
   --statement-tint: 8%;
 }
 ```
+
+### Tables and algorithms
+
+Put table content inside `{% begin table %}` / `{% end table %}` markers on separate lines. Booktabs-style tables use `l`, `c`, and `r` columns and `\toprule`, `\midrule`, and `\bottomrule`:
+
+```latex
+{% begin table %}
+\begin{tabular}{lcr}
+\toprule
+Method & Error & Steps \\
+\midrule
+A & $10^{-3}$ & 12 \\
+B & $10^{-5}$ & 20 \\
+\bottomrule
+\end{tabular}
+{% end table %}
+```
+
+Put **algorithm2e** instructions inside `{% begin algorithm %}` / `{% end algorithm %}`. End each ordinary instruction with `\;`:
+
+```latex
+{% begin algorithm %}
+\caption{Sum a vector}
+\LinesNumbered
+\KwIn{A vector $x$ of length $n$}
+\KwOut{Its sum $s$}
+$s \gets 0$\;
+\For{$i \gets 1$ \KwTo $n$}{
+  $s \gets s+x_i$\;
+}
+\Return{$s$}\;
+{% end algorithm %}
+```
+
+These environments render as HTML and keep the theme's fonts. Tables scroll horizontally on narrow screens; algorithm text wraps and long formulas scroll within their lines. Captions are numbered separately for tables and algorithms, with `\label` / `\ref` support. This is not a general LaTeX compiler; no `\usepackage` or document preamble is needed.
 
 ### References
 
@@ -139,7 +174,7 @@ Paths are relative to the article file; quote paths containing spaces. Both form
 - **Themes:** tested with Hexo 8 + Butterfly 5. Client-side MathJax is unnecessary; if formulas look wrong, check that `css/math-enhance.css` loads.
 - **Excerpts:** a standalone, top-level `<!-- more -->` is supported. Plain-text theme excerpts strip SVG formulas.
 - **Code and HTML:** code blocks use Hexo's highlighter and theme. Enhanced articles do not execute other Hexo tag plugins and support only restricted HTML.
-- **Scope:** this is a math and web citation renderer, not a full LaTeX / Biber compiler. See [SYNTAX.md](SYNTAX.md) for details.
+- **Scope:** this is a math and web citation renderer, not a full LaTeX / Biber compiler.
 
 ## 🛠️ Development
 

@@ -1,8 +1,22 @@
 # Supported Markdown syntax
 
-Writing reference for Hexo Math Enhance. See [README](README.md) for installation and configuration and [quickstart](examples/quickstart/quickstart.md) for a complete example. Special markers inside fenced code and inline code remain literal.
+Writing reference for Hexo Math Enhance. This guide covers supported syntax, examples, and parsing rules. Special markers inside fenced code and inline code remain literal.
 
-## 1. Mathematics
+## Article setup
+
+```yaml
+---
+title: Example note
+math_enhance: true
+tags: [Math, Example]
+---
+```
+
+Hexo reads front matter before rendering. The article boolean `math_enhance` overrides the site default `math_enhance.enable`. Omit it to inherit the default; use `false` to keep the existing Markdown renderer for an article.
+
+A standalone top-level `<!-- more -->` is preserved for Hexo excerpt splitting. Other Hexo tag plugins and arbitrary HTML are not executed in enhanced articles.
+
+## Mathematics
 
 ### Inline math
 
@@ -63,7 +77,7 @@ x\in\RR,\qquad \boldsymbol{\alpha},\qquad \norm{x}
 
 Define macros inside math expressions for use during the same document render. Each document render resets the typesetting state. MathJax is not a full LaTeX compiler: document preambles, arbitrary `\usepackage` commands, TikZ, external `.tex` files, and arbitrary extension packages are not supported. Invalid TeX fails rendering with an error.
 
-## 2. Theorems, proofs, and other statements
+## Theorems, proofs, and other statements
 
 Opening and closing markers must each occupy their own line. An optional title is treated as plain text:
 
@@ -97,7 +111,93 @@ Fenced code inside lists and blockquotes keeps statement markers literal, even w
 
 Unclosed blocks or unmatched closing markers produce errors with source line numbers when available. Colon-fenced statement syntax is not supported.
 
-## 3. Embedded BibTeX and citations
+## Tables and algorithms
+
+Tables and algorithms use explicit blocks with a shared text syntax, caption numbering, and reference rules. Each block is rendered in place as HTML.
+
+### Table blocks
+
+Wrap one `tabular` in `{% begin table %}` / `{% end table %}` markers, each on its own line. The plugin parses table syntax only inside this explicit block. Optional captions and labels belong inside the same block. Do not add an outer `\begin{table}` environment or math delimiters.
+
+```latex
+Table \ref{tab:comparison} summarizes the results.
+
+{% begin table %}
+\centering
+\caption{Comparison of two methods}
+\label{tab:comparison}
+\begin{tabular}{lcr}
+\toprule
+Method & Error & Steps \\
+\midrule
+A & $10^{-3}$ & 12 \\
+B & $10^{-5}$ & 20 \\
+\bottomrule
+\end{tabular}
+{% end table %}
+```
+
+- Columns: `l`, `c`, `r` (maximum 64 columns); optional empty `@{}` spacing markers are accepted. Tabular position `[t]`, `[c]`, or `[b]` is accepted without changing web layout.
+- Cells and rows: separate cells with `&` and rows with `\\`. Escaped `\&` is literal; separators inside inline math or brace groups do not split cells. The last row may omit `\\`.
+- Rules: `\toprule`, `\midrule`, `\bottomrule`, and basic `\hline` are supported. Tables always have top and bottom rules. Rows before the first middle rule form the semantic header; later middle rules separate row groups. No vertical borders are drawn.
+- Merged columns: `\multicolumn{2}{c}{Text}` (or `l` / `r`) is supported. Every row must span the declared number of columns.
+- Captions: one `\caption{...}` and one optional `\label{...}` per block; captions appear above the table. `\centering` is accepted; the table stays in place in the page.
+
+This intentionally small subset does not support `tabularx`, `longtable`, paragraph-width columns, `\multirow`, `\cmidrule`, custom column definitions, or rule/row spacing arguments. Unsupported commands fail rather than silently dropping content.
+
+### Algorithm blocks
+
+Put algorithm2e-style commands with brace-delimited bodies inside `{% begin algorithm %}` / `{% end algorithm %}`, each on its own line. Do not add an outer `\begin{algorithm}` environment or math delimiters:
+
+```latex
+{% begin algorithm %}
+\caption{Sum positive entries}
+\label{alg:sum}
+\LinesNumbered
+\DontPrintSemicolon
+\KwIn{A vector $x$ of length $n$}
+\KwOut{The sum $s$ of positive entries}
+$s \gets 0$\;
+\For{$i \gets 1$ \KwTo $n$}{
+  \If{$x_i>0$}{
+    $s \gets s+x_i$\;
+  }
+}
+\Return{$s$}\;
+{% end algorithm %}
+```
+
+| Syntax | Behavior |
+| --- | --- |
+| `\KwIn{...}`, `\KwOut{...}`, `\KwData{...}`, `\KwResult{...}` | Unnumbered input/output descriptions |
+| `statement\;` | One instruction; newlines alone do not end instructions |
+| `\If{condition}{body}`, `\ElseIf{condition}{body}`, `\Else{body}` | Conditional branches; else branches must follow an if branch |
+| `\eIf{condition}{then body}{else body}` | If/else in one command |
+| `\For{condition}{body}`, `\ForEach{condition}{body}`, `\While{condition}{body}` | Nested loop bodies |
+| `\Repeat{condition}{body}` | Repeat body until condition |
+| `\Return{value}\;`, `\KwRet{value}\;` | Return instruction |
+| `\tcp{comment}`, `\tcc{comment}` | Standalone, unnumbered comment line |
+| `\KwTo`, `\KwTrue`, `\KwFalse`, `\KwAnd`, `\KwOr`, `\KwNot` | Keywords in text fields, outside math |
+| `\LinesNumbered`, `\LinesNotNumbered` | Enable/disable line numbers (default: off) |
+| `\DontPrintSemicolon`, `\PrintSemicolon` | Hide/show printed instruction semicolons (default: show); source still requires `\;` |
+
+Put numbering and semicolon settings before all instructions and input/output lines. One optional `\caption{...}` and `\label{...}` may occur at the top level. Algorithms display in place with thin horizontal rules and indentation; they do not execute code. Styles follow the theme in both light and dark modes.
+
+Custom keyword/procedure definitions, starred or trailing comment commands, package options, and `algorithmic` / `algpseudocode` commands such as `\State` are outside this release's scope.
+
+### Shared text and math
+
+Table cells, captions, and algorithm text support plain text, `$...$` / `\(...\)` math, `\textbf{...}`, `\textit{...}`, `\emph{...}`, `\texttt{...}`, and escaped TeX special characters. HTML is escaped; Markdown syntax in these LaTeX text fields is not parsed. `%` starts a source comment; use `\%` for a literal percent sign.
+
+### Captions and references
+
+Tables and algorithms have separate caption counters, starting at 1 in each article. Blocks without captions are unnumbered. Use `\label{tab:example}` with a caption and `Table \ref{tab:example}` in ordinary text to create links; forward references work. Labels must be unique across tables and algorithms within an article and may contain ASCII letters, digits, underscores, colons, dots, slashes, and hyphens.
+
+Table/algorithm references belong outside math delimiters. Equation references continue to use the existing MathJax syntax, such as `\(\eqref{eq:example}\)`. Code fences and inline code keep all these commands literal. Table/algorithm blocks cannot nest within one another, but may appear within statement blocks, lists, and blockquotes when their Markdown indentation is preserved. Missing, mismatched, or unexpected end markers produce errors.
+
+## Citations and bibliography
+
+### Citations and embedded data
 
 Place bibliography data directly in Markdown, before or after citations. Multiple bibliography blocks are allowed:
 
@@ -123,6 +223,8 @@ A group of citations [@sample2026; @other2025].
 {% bibtex end %}
 ```
 
+### Citation and reference behavior
+
 - Citation keys are case-sensitive. Separate multiple citations with semicolons and introduce locators with a comma.
 - Numbers follow the order of first citation in the rendered content. Repeated citations reuse the same number.
 - BibTeX blocks are hidden. A **References** section is generated at the end of the document and includes only cited entries.
@@ -131,7 +233,11 @@ A group of citations [@sample2026; @other2025].
 - Citations can appear in footnotes. Citation markers inside code and math are not interpreted as citations.
 - Bibliography processing is local and does not query external databases. Reference links open external pages only when clicked.
 
-Common BibTeX entry types, Unicode text, and TeX accents are supported. Duplicate keys, missing keys, malformed entries, and unclosed blocks produce errors. Bare `@key` citations, custom CSL styles, and manual placement of the References section are not supported. The Hexo adapter parses BibLaTeX fields such as `date` and accepts external `.bib` files with a standalone body marker:
+Common BibTeX entry types, Unicode text, and TeX accents are supported. Duplicate keys, missing keys, malformed entries, and unclosed blocks produce errors. Bare `@key` citations, custom CSL styles, and manual placement of the References section are not supported.
+
+### External bibliography files
+
+The Hexo adapter parses BibLaTeX fields such as `date` and accepts external `.bib` files with a standalone body marker:
 
 ```text
 {% bibtex file assets/references.bib %}
@@ -139,7 +245,9 @@ Common BibTeX entry types, Unicode text, and TeX accents are supported. Duplicat
 
 Paths are relative to the article Markdown file; optionally quote filenames containing spaces. File markers and embedded bibliography blocks may be mixed anywhere in the body, before or after citations. Markers inside code remain literal. No bibliography front matter field is needed. Missing files and duplicate keys fail rendering.
 
-## 4. Highlights
+## Other Markdown features
+
+### Highlights
 
 ```markdown
 {% color yellow begin %}Yellow highlight{% color end %}
@@ -151,7 +259,7 @@ Paths are relative to the article Markdown file; optionally quote filenames cont
 
 Supported colors are lowercase `yellow`, `green`, and `pink`. Highlights may contain inline Markdown, math, and nested highlights. Opening and closing markers must belong to the same Markdown inline parsing block; do not span multiple paragraphs separated by blank lines. Unknown colors and unmatched markers produce errors. The `==text==` syntax is not supported.
 
-## 5. Images and restricted attributes
+### Images and restricted attributes
 
 Use standard Markdown for images. To specify dimensions, use a restricted HTML image tag:
 
@@ -165,7 +273,7 @@ Allowed attributes are `src`, `alt`, `title`, `width`, `height`, and `loading`. 
 
 Image URLs continue through the Hexo asset filters. Use the paths expected by your blog asset configuration.
 
-## 6. Footnotes and standard Markdown
+### Footnotes and standard Markdown
 
 ```markdown
 A statement that needs explanation[^detail].
@@ -175,18 +283,6 @@ A statement that needs explanation[^detail].
 
 Headings, lists, tables, links, blockquotes, and code fences use standard Markdown. The Hexo adapter delegates code highlighting to Hexo's configured highlighter and leaves code styling to the theme. Without a host highlighter, code uses ordinary pre/code markup. The plugin does not execute code or provide code toolbars, copying, or folding.
 
-## 7. Front matter and errors
-
-```yaml
----
-title: Example note
-math_enhance: true
-tags: [Math, Example]
----
-```
-
-Hexo reads front matter before rendering. The article boolean `math_enhance` overrides the site default `math_enhance.enable`. Omit it to inherit the default; use `false` to keep the existing Markdown renderer for an article.
+## Errors
 
 The renderer API accepts the Markdown body without front matter. Invalid syntax, TeX, bibliography entries, and missing files throw errors. During Hexo rendering the error includes the article path, and some errors include a line number.
-
-A standalone top-level `<!-- more -->` is preserved for Hexo excerpt splitting. Other Hexo tag plugins and arbitrary HTML are not executed in enhanced articles.

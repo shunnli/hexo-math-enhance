@@ -88,7 +88,9 @@ test('real Hexo pipeline preserves opt-out, tags, excerpts and downstream filter
       return data;
     }, 5);
     const source = join(dir, 'source/post.md');
-    const content = 'Intro $x$.\n\n<!-- more -->\n\n{% theorem begin %}\nBody.\n{% theorem end %}\n\n`{{ literal }}`';
+    const content = 'Intro $x$.\n\n<!-- more -->\n\n{% theorem begin %}\nBody.\n{% theorem end %}\n\n`{{ literal }}`'
+      + '\n\n{% begin table %}\n\\begin{tabular}{l}Value $x$\\end{tabular}\n{% end table %}'
+      + '\n\n{% begin algorithm %}\n\\Return{$x$}\\;\n{% end algorithm %}';
     const result = await hexo.post.render(source, { source: 'post.md', math_enhance: true, content });
     assert.ok(result.downstreamSawSvg);
     assert.match(result.content, /statement theorem/);
@@ -96,6 +98,9 @@ test('real Hexo pipeline preserves opt-out, tags, excerpts and downstream filter
     assert.match(result.excerpt, /<svg/);
     assert.doesNotMatch(result.excerpt, /statement theorem/);
     assert.match(result.more, /statement theorem/);
+    assert.match(result.more, /class="latex-table"/);
+    assert.match(result.more, /class="latex-algorithm"/);
+    assert.doesNotMatch(result.content, /\{% (?:begin|end) (?:table|algorithm) %\}/);
     assert.doesNotMatch(result.content, /LEGACY:/);
     for (const value of [false, undefined]) {
       const legacy = await hexo.post.render(source, { source: 'post.md', math_enhance: value, content: 'plain' });

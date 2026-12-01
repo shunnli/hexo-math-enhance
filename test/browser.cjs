@@ -34,11 +34,35 @@ ${'Trailing paragraph providing room to center.\n\n'.repeat(35)}`);
     statement_font: '"Courier New", monospace', statement_border_radius: 8, statement_border_width: 2
   });
   const noCopyBody = await plugin.render('\\[x=0\\]', { copy_latex: false });
+  const quickstartPath = join(__dirname, '../examples/quickstart/quickstart.md');
+  const latexSource = (await readFile(quickstartPath, 'utf8')).replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
+  const latexBody = await plugin.render(latexSource + String.raw`
+
+{% begin table %}
+\begin{tabular}{lrrrr}
+\toprule
+Method & Measurement one & Measurement two & Measurement three & Measurement four \\
+\midrule
+Example & 123456789 & 123456789 & 123456789 & 123456789 \\
+\bottomrule
+\end{tabular}
+{% end table %}
+
+{% begin algorithm %}
+$x_i \gets x_i+1$\;
+$\displaystyle\sum_{i=1}^n\frac{1}{i^2}$\;
+$\begin{pmatrix}a&b\\c&d\end{pmatrix}$\;
+Compute $\frac{${Array.from({ length: 30 }, (_, i) => `a_{${i}}`).join('+')}}{1}$\;
+{% end algorithm %}`, { path: quickstartPath });
+  const themedLatexBody = latexBody.replace(/(<table class="latex-tabular"[\s\S]*?<\/table>)/g, '<div class="table-wrap">$1</div>');
   const script = await readFile(join(__dirname, '../assets/anchors.js'), 'utf8');
   const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>
     body { margin: 16px; font-family: Arial, sans-serif; font-size: 16px; line-height: 1.6; }
+    pre { overflow-x: auto; }
     mjx-container:not([display]) { display: inline-grid !important; overflow: auto; padding: 8px; }
-    ${css}</style><script defer src="/anchors.js"></script></head><body>${body}<div id="custom-font">${customFontBody}</div><div id="no-copy">${noCopyBody}</div></body></html>`;
+    table td, table th { border: 1px solid red; background: #eee; }
+    .table-wrap { overflow-x: scroll; margin: 0 0 20px; border-radius: 5px; }
+    ${css}</style><script defer src="/anchors.js"></script></head><body>${body}<div id="custom-font">${customFontBody}</div><div id="no-copy">${noCopyBody}</div><div id="latex-examples">${themedLatexBody}</div></body></html>`;
   const server = createServer((req, res) => {
     res.setHeader('Content-Type', req.url === '/anchors.js' ? 'text/javascript' : 'text/html; charset=utf-8');
     res.end(req.url === '/anchors.js' ? script : html);
@@ -49,6 +73,20 @@ ${'Trailing paragraph providing room to center.\n\n'.repeat(35)}`);
     browser = await chromium.launch({ executablePath: process.env.BROWSER_EXECUTABLE || undefined });
     const page = await browser.newPage({ viewport: { width: 1000, height: 800 }, reducedMotion: 'reduce' });
     await page.goto(`http://127.0.0.1:${server.address().port}`);
+    const desktopTables = await page.locator('.latex-table-scroll').evaluateAll(els => els.map(el => ({
+      fits: el.scrollWidth <= el.clientWidth,
+      overflow: getComputedStyle(el).overflowX,
+      wrapperOverflow: getComputedStyle(el.firstElementChild).overflow,
+      wrapperMargin: getComputedStyle(el.firstElementChild).marginBottom,
+      extraHeight: el.offsetHeight - el.clientHeight
+    })));
+    assert.ok(desktopTables.some(table => table.fits), 'fixture should include tables that fit on desktop');
+    for (const table of desktopTables) {
+      assert.equal(table.wrapperOverflow, 'visible', 'theme wrapper must not add another scrollbar');
+      assert.equal(table.wrapperMargin, '0px');
+      assert.equal(table.overflow, 'auto');
+      if (table.fits) assert.equal(table.extraHeight, 0, 'fitting tables should have no horizontal scrollbar');
+    }
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     const formula = page.locator('.math-block[data-tex*="eq:first"]');
     const copy = formula.locator('.math-copy');
@@ -195,6 +233,31 @@ y &= 2 \label{eq:target}
       return { left: box.left, right: box.right, viewport: innerWidth, scrolls: el.scrollWidth > el.clientWidth };
     });
     assert.ok(nested.left >= 0 && nested.right <= nested.viewport && nested.scrolls, 'nested formulas should scroll within the mobile frame');
+    const latexLayout = await page.evaluate(() => {
+      const cell = document.querySelector('.latex-tabular td');
+      return {
+        cellBorder: getComputedStyle(cell).borderLeftWidth,
+        cellBackground: getComputedStyle(cell).backgroundColor,
+        tableScrolls: [...document.querySelectorAll('.latex-table-scroll')].some(el => el.scrollWidth > el.clientWidth),
+        algorithmScrolls: [...document.querySelectorAll('.algorithm-line-text')].some(el => el.scrollWidth > el.clientWidth),
+        algorithmVerticalScrollbars: [...document.querySelectorAll('.algorithm-line-text')].some(el => ['auto', 'scroll'].includes(getComputedStyle(el).overflowY)),
+        algorithmMathFits: [...document.querySelectorAll('.algorithm-line-text')].every(el => {
+          const top = el.getBoundingClientRect().top + el.clientTop;
+          return [...el.querySelectorAll('svg')].every(svg => {
+            const box = svg.getBoundingClientRect();
+            return box.top >= top - 1 && box.bottom <= top + el.clientHeight + 1;
+          });
+        }),
+        referencesResolve: [...document.querySelectorAll('.latex-reference')].every(el => document.getElementById(el.hash.slice(1)))
+      };
+    });
+    assert.equal(latexLayout.cellBorder, '0px', 'booktabs should override theme cell grids');
+    assert.equal(latexLayout.cellBackground, 'rgba(0, 0, 0, 0)');
+    assert.ok(latexLayout.tableScrolls, 'wide tables should scroll locally');
+    assert.ok(latexLayout.algorithmScrolls, 'unbreakable algorithm math should scroll locally');
+    assert.equal(latexLayout.algorithmVerticalScrollbars, false, 'algorithm rows should never show vertical scrollbars');
+    assert.ok(latexLayout.algorithmMathFits, 'tall formulas and subscripts should not be vertically clipped');
+    assert.ok(latexLayout.referencesResolve, 'table and algorithm links should resolve');
     const touch = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
     try {
       const touchPage = await touch.newPage();
@@ -202,7 +265,7 @@ y &= 2 \label{eq:target}
       assert.equal(await touchPage.locator('.math-copy').count(), 0, 'touch screens should not show copy controls');
       assert.equal(await touchPage.locator('.math-block').first().evaluate(el => getComputedStyle(el).paddingTop), '0px', 'touch screens should reserve no control space');
     } finally { await touch.close(); }
-    console.log('Browser checks passed: statement layout, formula copy and fallback, keyboard/touch controls, PJAX, equation navigation, mobile overflow.');
+    console.log('Browser checks passed: statements, copy controls, PJAX, equation navigation, booktabs styling, table/algorithm references and mobile overflow.');
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));

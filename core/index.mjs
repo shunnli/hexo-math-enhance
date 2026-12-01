@@ -1,5 +1,6 @@
 export { mathPlugin, escape } from './math-syntax.mjs';
 export { statements } from './statements.mjs';
+export { latexBlocks } from './latex-blocks.mjs';
 export { citations } from './citations.mjs';
 export { highlights } from './highlights.mjs';
 export { htmlImages } from './images.mjs';

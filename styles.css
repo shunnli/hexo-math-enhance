@@ -162,3 +162,53 @@
 .math-enhance .text-highlight { background: #ffff00; color: #17272c; }
 .math-enhance .highlight-green { background: #98fb98; }
 .math-enhance .highlight-pink { background: #ffb6c1; }
+
+/* Native HTML keeps table text selectable and algorithm lines responsive. */
+.math-enhance .latex-table, .math-enhance .latex-algorithm {
+  margin: 1.25em 0;
+  max-width: 100%;
+  min-width: 0;
+  color: inherit;
+  font-family: inherit;
+  font-style: normal;
+}
+.math-enhance .latex-caption { margin: 0 0 .6em; line-height: 1.6; text-align: start; }
+.math-enhance .latex-table-scroll { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+/* Butterfly wraps tables in an always-scrolling .table-wrap. Keep one
+   scroll container here, and show its scrollbar only for genuinely wide tables. */
+.math-enhance .latex-table-scroll > .table-wrap { overflow: visible; margin: 0; border-radius: 0; }
+.math-enhance table.latex-tabular {
+  display: table;
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  border: 0;
+  border-top: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  background: transparent;
+  line-height: 1.6;
+}
+.math-enhance .latex-tabular tr { background: transparent; border: 0; }
+.math-enhance .latex-tabular th, .math-enhance .latex-tabular td {
+  border: 0;
+  padding: .45em .85em;
+  background: transparent;
+  color: inherit;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.math-enhance .latex-tabular thead { border-bottom: 1px solid currentColor; }
+.math-enhance .latex-tabular .latex-row-rule { border-top: 1px solid currentColor; }
+.math-enhance .latex-tabular .latex-align-l { text-align: left; }
+.math-enhance .latex-tabular .latex-align-c { text-align: center; }
+.math-enhance .latex-tabular .latex-align-r { text-align: right; }
+.math-enhance .latex-algorithm { border-top: 2px solid currentColor; border-bottom: 2px solid currentColor; padding: .5em 0; }
+.math-enhance .latex-algorithm > .latex-caption { border-bottom: 1px solid currentColor; padding: 0 .5em .5em; }
+.math-enhance .algorithm-lines { list-style: none; margin: 0; padding: 0 .5em; }
+.math-enhance .algorithm-line { display: flex; align-items: baseline; gap: .65em; margin: .2em 0; padding: 0; line-height: 1.7; }
+.math-enhance .algorithm-line-number { flex: 0 0 2.5ch; text-align: right; opacity: .55; font-variant-numeric: tabular-nums; user-select: none; }
+/* Inline MathJax fragments can extend the scroll bounds by a few pixels.
+   Allow horizontal scrolling without implicitly enabling a vertical scrollbar. */
+.math-enhance .algorithm-line-text { display: block; min-width: 0; flex: 1; padding-left: calc(var(--algorithm-depth) * 1.25em); overflow-x: auto; overflow-y: hidden; }
+.math-enhance .algorithm-comment { opacity: .7; }
+.math-enhance .latex-table-scroll:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
