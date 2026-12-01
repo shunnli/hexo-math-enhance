@@ -5,7 +5,7 @@ export const texPackages = Object.freeze(['base', 'ams', 'newcommand', 'mathtool
 export function renderStatementOpen(kind, title) {
   const label = kind[0].toUpperCase() + kind.slice(1);
   return '<section class="statement ' + kind + '"><p class="statement-title">' + label
-    + (title ? ' (' + escape(title) + ')' : '') + '</p>\n';
+    + (title ? ' <span class="statement-subtitle">(' + escape(title) + ')</span>' : '') + '.</p>\n';
 }
 
 export const texOptions = Object.freeze({ tags: 'ams', processEscapes: true });

@@ -46,7 +46,7 @@ test('backlinks are opt-in, titles are escaped, and options do not leak', async 
 test('Hexo config reaches both post hooks and explicit renderer', async () => {
   const filters = {}, renderers = {};
   plugin.register({
-    config: { math_enhance: { references: { title: '文献', links: { google_scholar: false } } } },
+    config: { math_enhance: { copy_latex: false, statement_font: 'Georgia, serif', statement_border_radius: 8, statement_border_width: 2, references: { title: '文献', links: { google_scholar: false } } } },
     source_dir: '/notes/',
     extend: {
       injector: { register() {} },
@@ -60,6 +60,10 @@ test('Hexo config reaches both post hooks and explicit renderer', async () => {
   filters.after_post_render(data);
   const direct = await renderers.mathenhance({ text: source });
   for (const html of [data.content, direct]) {
+    assert.match(html, /--statement-font: Georgia, serif/);
+    assert.match(html, /--statement-border-radius: 8px/);
+    assert.match(html, /--statement-border-width: 2px/);
+    assert.match(html, /data-copy-latex="false"/);
     assert.match(html, />文献<\/h2>/);
     assert.doesNotMatch(html, /scholar.google.com|doc-backlink/);
     assert.match(html, /doi.org/);

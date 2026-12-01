@@ -63,6 +63,6 @@ export function mathPlugin(md) {
     return true;
   }, { alt: ['paragraph', 'reference', 'blockquote', 'list'] });
   md.renderer.rules.math_inline = (tokens, i) => '<span class="math-inline" data-tex="' + escape(tokens[i].content) + '">\\(' + escape(tokens[i].content) + '\\)</span>';
-  md.renderer.rules.math_block = (tokens, i) => '<div class="math-block"><div class="math-scroll" tabindex="0" aria-label="Mathematical formula">\\[' + escape(tokens[i].content) + '\\]</div></div>\n';
+  md.renderer.rules.math_block = (tokens, i) => '<div class="math-block" data-tex="' + escape(tokens[i].content) + '"><div class="math-scroll" tabindex="0" aria-label="Mathematical formula">\\[' + escape(tokens[i].content) + '\\]</div></div>\n';
 }
 

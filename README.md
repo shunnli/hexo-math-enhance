@@ -18,6 +18,8 @@ For npm 12+, allow direct Git dependencies in your blog's `.npmrc`:
 allow-git=root
 ```
 
+If npm 12 reports blocked `hexo-util` install scripts, review them with `npm install-scripts ls`, then run `npm install-scripts approve hexo-util` and `npm rebuild hexo-util` in your blog directory. These scripts generate code-highlighting language aliases. Approvals belong to the root project; this plugin's development approvals do not carry over to your blog.
+
 For a **private repository**, configure an SSH key with repository access and install via SSH:
 
 ```sh
@@ -35,6 +37,11 @@ Add settings to your blog's `_config.yml`. All defaults are shown below:
 ```yaml
 math_enhance:
   enable: false               # Site-wide default
+  copy_latex: true            # Show a LaTeX copy icon on display formulas (mouse devices)
+  statement_font: ""          # CSS font-family for statement text; empty follows theme
+  # statement_font: 'Georgia, "Times New Roman", "Noto Serif CJK SC", serif'
+  statement_border_radius: 0  # Corner radius in px; e.g. 8 for rounded boxes
+  statement_border_width: 1   # Border width in px; e.g. 2 for a thicker border
   references:
     title: References         # Bibliography heading
     backlinks: false          # Links back to citations
@@ -72,6 +79,8 @@ p &= mv \notag
 
 Forward references, `\tag`, and document-local macros are supported. Equation numbering resets per article; long formulas scroll horizontally.
 
+On devices with a fine pointer and hover support, hover over a display formula for 400 ms to reveal a subdued copy icon at its left edge, vertically centered without extra space above or below the formula. Moving away hides it immediately; keyboard focus reveals it without a delay. A check mark indicates success; a cross indicates failure. Accessible labels and a tooltip describe the action. Touch devices do not show the control or reserve space for it. It copies the formula source without outer `$$` or `\[...\]` delimiters; AMS `\begin{...}` / `\end{...}` environments are preserved. Macros defined elsewhere in the article are not included. This feature is enabled by default; set `math_enhance.copy_latex` to `false` to hide the button and remove its reserved space.
+
 ### Theorems and proofs
 
 ```markdown
@@ -85,6 +94,19 @@ If $x<0$, then $x^2=(-x)^2\geq 0$; the remaining case is immediate.
 ```
 
 Environments can nest. Put markers on separate lines; theorems are not numbered automatically. See the [syntax guide](SYNTAX.md#2-theorems-proofs-and-other-statements) for `lemma`, `definition`, `remark`, and other environments.
+
+Statements keep your theme's fonts by default, with inline headings, thin colored frames, and pale backgrounds inspired by mathematical notes. Set `statement_font` under `math_enhance` in your blog's `_config.yml` to a CSS font-family list, for example `statement_font: 'Georgia, "Times New Roman", serif'`. An empty string (the default) keeps the theme fonts. Fonts must be available on the reader's device or loaded by your theme. This setting does not change MathJax formula fonts. Proofs, solutions, remarks, and notes remain unboxed. Narrow screens use tighter padding; long formulas still scroll within their blocks. Dark colors follow `data-theme="dark"` (including Butterfly), or the system preference when no explicit light/dark theme is set on the root element.
+
+Set `statement_border_radius` and `statement_border_width` to nonnegative numbers (pixels, decimals allowed) to adjust all boxed environments. Defaults are square corners and a 1px border; a width of `0` hides the border while retaining the background. Proofs, solutions, remarks, and notes remain unboxed.
+
+Override the CSS variables in your theme's custom stylesheet to adjust the appearance, for example:
+
+```css
+.math-enhance {
+  --statement-purple: #6941ad;
+  --statement-tint: 8%;
+}
+```
 
 ### References
 

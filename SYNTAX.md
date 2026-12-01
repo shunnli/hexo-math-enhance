@@ -79,17 +79,17 @@ Use **Markdown**, lists, blockquotes, and formulas here.
 
 | Kind | Label | Style |
 | --- | --- | --- |
-| `theorem` | Theorem | Colored border and background |
-| `lemma` | Lemma | Colored border and background |
-| `proposition` | Proposition | Colored border and background |
-| `corollary` | Corollary | Colored border and background |
-| `definition` | Definition | Colored border and background |
-| `example` | Example | Colored border and background |
-| `problem` | Problem | Colored border and background |
-| `proof` | Proof | Thin left rule, no background, closing square |
-| `solution` | Solution | Thin left rule, no background, closing square |
-| `remark` | Remark | Thin left rule, no background |
-| `note` | Note | Thin left rule, no background |
+| `theorem` | Theorem | Purple frame, pale fill, italic body |
+| `lemma` | Lemma | Blue frame, pale fill, italic body |
+| `proposition` | Proposition | Purple frame, pale fill, italic body |
+| `corollary` | Corollary | Blue frame, pale fill, italic body |
+| `definition` | Definition | Green frame and pale fill |
+| `example` | Example | Brown frame and pale fill |
+| `problem` | Problem | Pink frame and pale fill |
+| `proof` | Proof | Unboxed, closing square |
+| `solution` | Solution | Unboxed, closing square |
+| `remark` | Remark | Unboxed, bold upright label |
+| `note` | Note | Unboxed, orange label, writing-hand icon and closing diamond |
 
 Replace `theorem` in the example with any kind in the table. Names are lowercase, opening and closing kinds must match, and blocks may be nested. Labels are always English; titles and body text may use other languages. HTML and Markdown in titles are not rendered as rich text.
 
