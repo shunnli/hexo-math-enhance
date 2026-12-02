@@ -173,6 +173,7 @@
   font-style: normal;
 }
 .math-enhance .latex-caption { margin: 0 0 .6em; line-height: 1.6; text-align: start; }
+.math-enhance .latex-table > .latex-caption { text-align: center; }
 .math-enhance .latex-table-scroll { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
 /* Butterfly wraps tables in an always-scrolling .table-wrap. Keep one
    scroll container here, and show its scrollbar only for genuinely wide tables. */

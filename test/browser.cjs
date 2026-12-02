@@ -73,6 +73,17 @@ Compute $\frac{${Array.from({ length: 30 }, (_, i) => `a_{${i}}`).join('+')}}{1}
     browser = await chromium.launch({ executablePath: process.env.BROWSER_EXECUTABLE || undefined });
     const page = await browser.newPage({ viewport: { width: 1000, height: 800 }, reducedMotion: 'reduce' });
     await page.goto(`http://127.0.0.1:${server.address().port}`);
+    async function checkCaptions() {
+      const tables = await page.locator('.latex-table > .latex-caption').evaluateAll(elements =>
+        elements.map(element => getComputedStyle(element).textAlign));
+      assert.ok(tables.length > 0, 'fixture must contain table captions');
+      assert.ok(tables.every(alignment => alignment === 'center'), 'table captions must be centered');
+      const algorithms = await page.locator('.latex-algorithm > .latex-caption').evaluateAll(elements =>
+        elements.map(element => getComputedStyle(element).textAlign));
+      assert.ok(algorithms.length > 0, 'fixture must contain algorithm captions');
+      assert.ok(algorithms.every(alignment => alignment === 'start'), 'algorithm caption alignment must remain unchanged');
+    }
+    await checkCaptions();
     const desktopTables = await page.locator('.latex-table-scroll').evaluateAll(els => els.map(el => ({
       fits: el.scrollWidth <= el.clientWidth,
       overflow: getComputedStyle(el).overflowX,
@@ -222,6 +233,7 @@ y &= 2 \label{eq:target}
       return Math.abs(box.top + box.height / 2 - innerHeight / 2) < 2;
     });
     await page.setViewportSize({ width: 375, height: 812 });
+    await checkCaptions();
     const mobile = await page.evaluate(() => ({
       width: document.documentElement.scrollWidth, viewport: innerWidth,
       hasScroll: [...document.querySelectorAll('.math-scroll')].some(el => el.scrollWidth > el.clientWidth)

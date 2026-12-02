@@ -24,6 +24,10 @@ import '@mathjax/src/js/input/tex/physics/PhysicsConfiguration.js';
 
 const adaptor = liteAdaptor();
 RegisterHTMLHandler(adaptor);
+// Font metrics and dynamically loaded glyphs can be reused across articles.
+// Keep TeX, SVG output jaxes and their local glyph caches document-scoped so
+// macros, equation numbers and SVG IDs never leak into the next article.
+let fontData;
 export { escape } from './math-syntax.mjs';
 
 export async function renderMarkdown(source, { resolveLink = x => x, renderCode, references: referenceOptions = {}, loadBibliography } = {}) {
@@ -85,7 +89,7 @@ export async function renderMarkdown(source, { resolveLink = x => x, renderCode,
       return jax.formatError(error);
     }
   });
-  const svg = new SVG({ fontCache: 'local', fontData: MathJaxNewcmFont });
+  const svg = new SVG({ fontCache: 'local', fontData: fontData ??= new MathJaxNewcmFont() });
   const document = mathjax.document(rendered, {
     InputJax: tex,
     OutputJax: svg,

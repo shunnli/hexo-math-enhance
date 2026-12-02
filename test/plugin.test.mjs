@@ -75,6 +75,27 @@ x=1 \label{eq:x}
   for (const html of results) assert.doesNotMatch(html, /data-mjx-error/);
 });
 
+test('shared fonts preserve output while macros and numbering stay article-local', async () => {
+  const source = String.raw`\begin{equation}
+\mathbb{R} + \mathfrak{g} = x \label{eq:isolated}
+\end{equation}
+\(\eqref{eq:isolated}\)`;
+  const options = { path: 'isolated.md' };
+  const before = await plugin.render(source, options);
+  await plugin.render(String.raw`\[
+\newcommand{\articleonly}{\mathcal{A}}
+\articleonly + \mathbb{Z} + \mathfrak{H}
+\]
+\begin{align}a&=1\\b&=2\end{align}`, { path: 'other.md' });
+  await assert.rejects(plugin.render('$\\articleonly$', options), /LaTeX/);
+  const after = await plugin.render(source, options);
+  assert.equal(after, before, 'font reuse must not change glyph IDs, equation numbering or references');
+  const ids = new Set([...after.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
+  for (const match of after.matchAll(/(?:xlink:)?href="#([^"]+)"/g)) {
+    assert.ok(ids.has(decodeURIComponent(match[1])), 'SVG glyphs and equation references must resolve within the article');
+  }
+});
+
 test('real Hexo pipeline preserves opt-out, tags, excerpts and downstream filters', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'math-enhance-hexo-'));
   const hexo = new Hexo(dir, { silent: true });

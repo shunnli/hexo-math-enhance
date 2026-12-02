@@ -4,8 +4,10 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import Hexo from 'hexo';
-import { stripHTML } from 'hexo-util';
+import hexoUtil from 'hexo-util';
 import plugin from '../lib/plugin.js';
+
+const { stripHTML } = hexoUtil;
 
 test('theme auto excerpts contain prose, not stylesheet or hidden controls', async () => {
   const html = await plugin.render('这是文章摘要。$x=1$\n\n<!-- more -->\n\n\\[x^2=1\\]');
