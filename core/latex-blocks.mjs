@@ -61,9 +61,10 @@ function tabular(reader) {
   return { rows, headerRows };
 }
 
-function setCaption(model, reader) {
+function setCaption(model, reader, starred = false) {
   if (model.caption !== undefined) throw new Error('Only one caption is supported per environment');
   model.caption = reader.group().trim();
+  model.unnumbered = starred;
   if (!model.caption) throw new Error('Caption must not be empty');
 }
 
@@ -80,7 +81,7 @@ function parseTable(source) {
     reader.space();
     if (reader.done) break;
     const command = reader.command();
-    if (command === 'caption') setCaption(model, reader);
+    if (command === 'caption' || command === 'caption*') setCaption(model, reader, command === 'caption*');
     else if (command === 'label') setLabel(model, reader);
     else if (command === 'centering') continue;
     else if (command === 'begin' && reader.group() === 'tabular' && !model.rows) Object.assign(model, tabular(reader));
@@ -173,7 +174,7 @@ function parseFigure(source, md, child = false) {
     reader.space();
     if (reader.done) break;
     const command = reader.command();
-    if (command === 'caption') setCaption(model, reader);
+    if (command === 'caption' || command === 'caption*') setCaption(model, reader, command === 'caption*');
     else if (command === 'label') setLabel(model, reader);
     else if (command === 'centering') continue;
     else if (command === 'end' && child) {
@@ -206,6 +207,8 @@ function parseFigure(source, md, child = false) {
   if (child && !closed) throw new Error('Unclosed subfigure');
   if (!model.src && !model.children) throw new Error('A figure must contain one \\includegraphics command or subfigures');
   if (model.label && model.caption === undefined) throw new Error('A labeled environment needs a caption');
+  if (model.label && model.unnumbered) throw new Error('Cannot use label with caption*');
+  if (model.unnumbered && model.children?.some(item => item.label)) throw new Error('Subfigure labels require a numbered overall caption');
   if (model.children && model.caption === undefined) throw new Error('A subfigure group needs an overall caption');
   return model;
 }
@@ -213,8 +216,8 @@ function parseFigure(source, md, child = false) {
 function renderModel(model, reference) {
   const prose = [];
   const text = source => texText(source, reference, prose);
-  const caption = model.caption === undefined ? '' : '<figcaption class="latex-caption" id="' + model.id + '-caption"><strong>' + ({ table: 'Table ', algorithm: 'Algorithm ', figure: 'Figure ' }[model.kind]) + model.number + '.</strong> ' + text(model.caption) + '</figcaption>';
-  let html = '<figure class="latex-' + model.kind + '" id="' + model.id + '">' + (model.kind === 'figure' ? '' : caption);
+  const caption = model.caption === undefined ? '' : '<figcaption class="latex-caption" id="' + model.id + '-caption">' + (model.unnumbered ? '' : '<strong>' + ({ table: 'Table ', algorithm: 'Algorithm ', figure: 'Figure ' }[model.kind]) + model.number + '.</strong> ') + text(model.caption) + '</figcaption>';
+  let html = '<figure class="latex-' + model.kind + '" id="' + model.id + '"' + (model.tableWidth ? ' style="--latex-table-width: ' + (model.tableWidth === 'full' ? '100%' : 'auto') + '"' : '') + '>' + (model.kind === 'figure' ? '' : caption);
   if (model.kind === 'table') {
     html += '<div class="latex-table-scroll" tabindex="0" aria-label="Scrollable table"><table class="latex-tabular"' + (caption ? ' aria-labelledby="' + model.id + '-caption"' : '') + '>';
     const renderRows = (rows, header) => rows.map(row => '<tr' + (row.rule && !header ? ' class="latex-row-rule"' : '') + '>' + row.cells.map(cell => {
@@ -229,7 +232,7 @@ function renderModel(model, reference) {
       html += '<div class="latex-subfigures">';
       for (const item of model.children) {
         html += '<figure class="latex-subfigure" id="' + item.id + '" style="--subfigure-width: ' + item.containerWidth + '%">' + image(item);
-        if (item.caption !== undefined) html += '<figcaption class="latex-caption" id="' + item.id + '-caption"><strong>(' + item.letter + ')</strong> ' + text(item.caption) + '</figcaption>';
+        if (item.caption !== undefined) html += '<figcaption class="latex-caption" id="' + item.id + '-caption">' + (item.unnumbered ? '' : '<strong>(' + item.letter + ')</strong> ') + text(item.caption) + '</figcaption>';
         html += '</figure>';
       }
       html += '</div>';
@@ -259,7 +262,7 @@ export function latexBlocks(md) {
     if (!target) throw new Error('Unknown table, algorithm or figure label: ' + key);
     return '<a class="latex-reference" href="#' + target.id + '">' + target.number + '</a>';
   };
-  const marker = /^\{%\s*(begin|end)\s+(table|algorithm|figure)\s*%\}\s*$/;
+  const marker = /^\{%\s*(begin|end)\s+(table|algorithm|figure)(?:\s+([^%]*?))?\s*%\}\s*$/;
   md.block.ruler.before('fence', 'latex_block', (state, start, end, silent) => {
     if (state.sCount[start] - state.blkIndent >= 4) return false;
     const line = n => state.src.slice(state.bMarks[n] + state.tShift[n], state.eMarks[n]);
@@ -270,19 +273,24 @@ export function latexBlocks(md) {
     let source = '', last = start + 1, closed = false;
     try {
       if (match[1] === 'end') throw new Error('Unexpected end marker');
+      const mode = match[3]?.trim();
+      if (mode && (kind !== 'table' || !['auto', 'full'].includes(mode))) throw new Error('Only table opening markers accept a width mode: auto or full');
       for (; last < end; last++) {
         if (state.sCount[last] < state.blkIndent && line(last).trim()) break;
         const boundary = line(last).match(marker);
         if (boundary) {
           if (boundary[1] === 'begin') throw new Error('Table, algorithm and figure blocks cannot nest');
           if (boundary[2] !== kind) throw new Error('Mismatched end marker: ' + boundary[2]);
+          if (boundary[3]?.trim()) throw new Error('End markers do not accept a width mode');
           closed = true; break;
         }
         source += line(last) + '\n';
       }
       if (!closed) throw new Error('Unclosed ' + kind + ' block');
       const model = (kind === 'figure' ? parseFigure : kind === 'algorithm' ? parseAlgorithm : parseTable)(stripComments(source), md);
+      if (mode) model.tableWidth = mode;
       if (model.label && model.caption === undefined) throw new Error('A labeled environment needs a caption');
+      if (model.label && model.unnumbered) throw new Error('Cannot use label with caption*');
       const token = state.push('latex_block', 'figure', 0);
       token.block = true;
       token.meta = model;
@@ -299,11 +307,14 @@ export function latexBlocks(md) {
     for (const token of state.tokens.filter(token => token.type === 'latex_block')) {
       const model = token.meta;
       model.id = 'latex:' + model.kind + ':' + (++serial);
-      if (model.caption !== undefined) model.number = ++numbers[model.kind];
+      if (model.caption !== undefined && !model.unnumbered) model.number = ++numbers[model.kind];
+      let childNumber = 0;
       for (const [index, item] of (model.children || []).entries()) {
         item.id = model.id + '-sub-' + (index + 1);
-        item.letter = String.fromCharCode(97 + index);
-        item.number = model.number + '(' + item.letter + ')';
+        if (item.caption !== undefined && !item.unnumbered) {
+          item.letter = String.fromCharCode(97 + childNumber++);
+          item.number = model.number === undefined ? item.letter : model.number + '(' + item.letter + ')';
+        }
       }
       for (const item of [model, ...(model.children || [])]) {
         if (!item.label) continue;

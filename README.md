@@ -38,6 +38,7 @@ Add settings to your blog's `_config.yml`. All defaults are shown below:
 math_enhance:
   enable: false               # Site-wide default
   copy_latex: true            # Show a LaTeX copy icon on display formulas (mouse devices)
+  table_width: auto           # auto: fit content and center; full: fill available width
   statement_font: ""          # CSS font-family for statement text; empty follows theme
   # statement_font: 'Georgia, "Times New Roman", "Noto Serif CJK SC", serif'
   statement_border_radius: 0  # Corner radius in px; e.g. 8 for rounded boxes
@@ -162,9 +163,13 @@ Figure captions appear below images and are numbered independently of tables and
 
 Use browser-supported images such as SVG, PNG, JPEG, or WebP; PDF/EPS conversion and TikZ are not supported. Image paths follow browser URL rules. Captions support inline math, text formatting, and `\ref` cross-references, but not bibliography citations (`[@key]` or `\cite`). See the [figure syntax guide](SYNTAX.md#figures) for supported widths and other limits.
 
+Use `\caption*{...}` for an unnumbered figure, subfigure, or table caption. It displays only the title and does not advance the corresponding counter. Do not combine it with `\label`; subfigure labels also require a numbered overall caption.
+
 ### Tables and algorithms
 
 Put table content inside `{% begin table %}` / `{% end table %}` markers on separate lines. Booktabs-style tables use `l`, `c`, and `r` columns and `\toprule`, `\midrule`, and `\bottomrule`:
+
+Choose width per table with `{% begin table auto %}` (fit content and center) or `{% begin table full %}` (fill available width). Close either with `{% end table %}`. A plain `{% begin table %}` uses the global `math_enhance.table_width` default; explicit modes override it.
 
 ```latex
 {% begin table %}
@@ -195,7 +200,7 @@ $s \gets 0$\;
 {% end algorithm %}
 ```
 
-These environments render as HTML and keep the theme's fonts. Tables scroll horizontally on narrow screens; algorithm text wraps and long formulas scroll within their lines. Captions are numbered separately for tables and algorithms, with `\label` / `\ref` support. This is not a general LaTeX compiler; no `\usepackage` or document preamble is needed.
+These environments render as HTML and keep the theme's fonts. Tables fit their content and are centered by default (`math_enhance.table_width: auto`); set `table_width: full` to fill the available width. Wide tables scroll horizontally on narrow screens; algorithm text wraps and long formulas scroll within their lines. Captions are numbered separately for tables and algorithms, with `\label` / `\ref` support. This is not a general LaTeX compiler; no `\usepackage` or document preamble is needed.
 
 ### References
 

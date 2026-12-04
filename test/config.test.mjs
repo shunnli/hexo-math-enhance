@@ -3,6 +3,17 @@ import assert from 'node:assert/strict';
 import config from '../lib/config.js';
 import plugin from '../lib/plugin.js';
 
+test('table width accepts auto and full without leaking between renders', async () => {
+  assert.equal(config.siteOptions().table_width, 'auto');
+  assert.equal(config.siteOptions({ table_width: 'full' }).table_width, 'full');
+  assert.match(await plugin.render('Table', { table_width: 'full' }), /--latex-table-width: 100%/);
+  assert.doesNotMatch(await plugin.render('Table'), /--latex-table-width/);
+  for (const value of ['wide', '', 100, null, false]) {
+    assert.throws(() => config.siteOptions({ table_width: value }), /table_width/);
+    await assert.rejects(plugin.render('Table', { table_width: value }), /table_width/);
+  }
+});
+
 test('configuration fails clearly instead of silently ignoring mistyped switches', () => {
   for (const value of [false, null, [], 'true']) assert.throws(() => config.siteOptions(value), /math_enhance must be an object/);
   assert.throws(() => config.siteOptions({ enable: 'false' }), /math_enhance.enable must be a boolean/);

@@ -158,11 +158,17 @@ Subfigure widths are fractions of the group width; image widths are relative to 
 
 An overall caption is required. Child captions are optional and display (a), (b), etc.; a child label requires a child caption. References display 1(a), 1(b), etc., with forward references supported. Up to 26 subfigures are supported. Do not nest subfigures or mix them with a direct image in the same figure.
 
+### Unnumbered captions
+
+Figures, subfigures, and tables accept `\caption*{...}` in place of `\caption{...}`. The title keeps text formatting and inline math, but has no numeric prefix and does not advance the figure, table, or subfigure counter. Only one caption (starred or ordinary) is allowed per environment. An unnumbered caption cannot have a `\label`, regardless of command order. Subfigure labels require a numbered overall caption; an unnumbered group can contain unlabeled subfigures. This starred form is not supported for algorithms.
+
 ## Tables and algorithms
 
 Tables and algorithms use explicit blocks with a shared text syntax, caption numbering, and reference rules. Each block is rendered in place as HTML.
 
 ### Table blocks
+
+Use `{% begin table auto %}` for content-based width and centered alignment, or `{% begin table full %}` for full width. Both close with `{% end table %}`. An explicit mode overrides the site's `math_enhance.table_width` setting. A plain `{% begin table %}` inherits that setting (`auto` by default). Tables that cannot fit still scroll horizontally inside their container. Unknown modes and modes on closing markers are errors.
 
 Wrap one `tabular` in `{% begin table %}` / `{% end table %}` markers, each on its own line. The plugin parses table syntax only inside this explicit block. Optional captions and labels belong inside the same block. Do not add an outer `\begin{table}` environment or math delimiters.
 

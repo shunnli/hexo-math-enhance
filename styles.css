@@ -176,11 +176,11 @@
 .math-enhance .latex-table > .latex-caption { text-align: center; }
 .math-enhance .latex-figure { text-align: center; }
 .math-enhance .latex-figure > img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
-.math-enhance .latex-figure > .latex-caption { margin-top: .5em; }
+.math-enhance .latex-figure > .latex-caption { margin-top: .5em; text-align: center; }
 .math-enhance .latex-subfigures { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; row-gap: 1em; }
 .math-enhance .latex-subfigure { flex: 0 0 var(--subfigure-width); min-width: 0; margin: 0; }
 .math-enhance .latex-subfigure > img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
-.math-enhance .latex-subfigure > .latex-caption { margin-top: .5em; }
+.math-enhance .latex-subfigure > .latex-caption { margin-top: .5em; text-align: center; }
 @media (max-width: 600px) {
   .math-enhance .latex-subfigure { flex-basis: 100%; }
 }
@@ -190,8 +190,8 @@
 .math-enhance .latex-table-scroll > .table-wrap { overflow: visible; margin: 0; border-radius: 0; }
 .math-enhance table.latex-tabular {
   display: table;
-  width: 100%;
-  margin: 0;
+  width: var(--latex-table-width, auto);
+  margin: 0 auto;
   border-collapse: collapse;
   border: 0;
   border-top: 2px solid currentColor;

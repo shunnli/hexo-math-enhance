@@ -33,6 +33,19 @@ $s \gets 0$\;
 {% end algorithm %}`;
 
 const adaptor = liteAdaptor();
+test('table width modes override the default only for their own block', async () => {
+  const source = ['auto', 'full', ''].map(mode => table.replace('{% begin table %}', `{% begin table ${mode} %}`).replace('\\label{tab:results}', '')).join('\n\n');
+  for (const table_width of ['auto', 'full']) {
+    const html = await plugin.render(source, { table_width });
+    const figures = [...html.matchAll(/<figure class="latex-table"[^>]*>/g)].map(match => match[0]);
+    assert.match(figures[0], /--latex-table-width: auto/);
+    assert.match(figures[1], /--latex-table-width: 100%/);
+    assert.doesNotMatch(figures[2], /--latex-table-width/);
+  }
+  for (const source of [table.replace('begin table', 'begin table wide'), table.replace('end table', 'end table auto'), '{% begin figure auto %}\n{% end figure %}']) {
+    await assert.rejects(plugin.render(source), /width mode/);
+  }
+});
 function elements(html, tag) { return adaptor.tags(adaptor.body(adaptor.parse(html)), tag); }
 function block(kind, source) { return `{% begin ${kind} %}\n${source}\n{% end ${kind} %}`; }
 
