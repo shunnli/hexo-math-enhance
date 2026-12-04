@@ -152,8 +152,8 @@ test('unsupported and malformed environments fail with useful errors', async () 
     [block('table', String.raw`\label{tab:x}\begin{tabular}{l}a\end{tabular}`), /needs a caption/]
   ];
   for (const [source, error] of invalid) await assert.rejects(plugin.render(source), error);
-  await assert.rejects(plugin.render(table + '\n\n' + table), /Duplicate table or algorithm label/);
-  await assert.rejects(plugin.render(String.raw`\ref{missing}`), /Unknown table or algorithm label/);
+  await assert.rejects(plugin.render(table + '\n\n' + table), /Duplicate table, algorithm or figure label/);
+  await assert.rejects(plugin.render(String.raw`\ref{missing}`), /Unknown table, algorithm or figure label/);
 });
 
 test('plain table and algorithm text contributes to word count without counting math', async () => {

@@ -111,6 +111,53 @@ Fenced code inside lists and blockquotes keeps statement markers literal, even w
 
 Unclosed blocks or unmatched closing markers produce errors with source line numbers when available. Colon-fenced statement syntax is not supported.
 
+## Figures
+
+Use an explicit figure block for an existing web image, with an optional caption and label:
+
+```latex
+See Figure \ref{fig:diagram}.
+
+{% begin figure %}
+\centering
+\includegraphics[width=0.8\linewidth]{/images/diagram.svg}
+\caption{A diagram with inline math $x^2$}
+\label{fig:diagram}
+{% end figure %}
+```
+
+A single-image block accepts exactly one `\includegraphics{path-or-URL}`, optional `\centering`, one `\caption{...}`, and one `\label{...}`. A label requires a caption. Captions appear below the image, support the same text commands as table captions, and use independent Figure numbering. Forward references via `\ref` work outside math; labels are shared with tables and algorithms and must be unique.
+
+The optional image width accepts a positive fraction up to 1 of `\linewidth` or `\textwidth`; without it the image keeps its natural size, constrained to the container width. Paths follow ordinary browser image URL rules; use formats the browser can display, such as PNG, JPEG, WebP, or SVG. Escape `%` in URLs as `\%` because unescaped `%` begins a TeX comment. The plugin does not check image availability or convert PDF/EPS files. TikZ, float placement, and other graphics options are not supported. Code fences preserve figure syntax literally.
+
+### Side-by-side subfigures
+
+Use subfigure environments inside a figure block:
+
+```latex
+See Figure \ref{fig:pair}, especially \ref{fig:left}.
+
+{% begin figure %}
+\begin{subfigure}[t]{0.48\textwidth}
+\includegraphics[width=1\linewidth]{/images/left.svg}
+\caption{Left view}
+\label{fig:left}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+\includegraphics[width=1\linewidth]{/images/right.svg}
+\caption{Right view}
+\label{fig:right}
+\end{subfigure}
+\caption{Comparison of two views}
+\label{fig:pair}
+{% end figure %}
+```
+
+Subfigure widths are fractions of the group width; image widths are relative to their subfigure. Children align at the top (optional position [t]); \hfill is accepted and the layout distributes available space between children. Widths exceeding the available row space wrap, and viewports at most 600px wide stack subfigures vertically.
+
+An overall caption is required. Child captions are optional and display (a), (b), etc.; a child label requires a child caption. References display 1(a), 1(b), etc., with forward references supported. Up to 26 subfigures are supported. Do not nest subfigures or mix them with a direct image in the same figure.
+
 ## Tables and algorithms
 
 Tables and algorithms use explicit blocks with a shared text syntax, caption numbering, and reference rules. Each block is rendered in place as HTML.

@@ -164,7 +164,7 @@
 .math-enhance .highlight-pink { background: #ffb6c1; }
 
 /* Native HTML keeps table text selectable and algorithm lines responsive. */
-.math-enhance .latex-table, .math-enhance .latex-algorithm {
+.math-enhance .latex-table, .math-enhance .latex-algorithm, .math-enhance .latex-figure {
   margin: 1.25em 0;
   max-width: 100%;
   min-width: 0;
@@ -174,6 +174,16 @@
 }
 .math-enhance .latex-caption { margin: 0 0 .6em; line-height: 1.6; text-align: start; }
 .math-enhance .latex-table > .latex-caption { text-align: center; }
+.math-enhance .latex-figure { text-align: center; }
+.math-enhance .latex-figure > img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.math-enhance .latex-figure > .latex-caption { margin-top: .5em; }
+.math-enhance .latex-subfigures { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; row-gap: 1em; }
+.math-enhance .latex-subfigure { flex: 0 0 var(--subfigure-width); min-width: 0; margin: 0; }
+.math-enhance .latex-subfigure > img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.math-enhance .latex-subfigure > .latex-caption { margin-top: .5em; }
+@media (max-width: 600px) {
+  .math-enhance .latex-subfigure { flex-basis: 100%; }
+}
 .math-enhance .latex-table-scroll { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
 /* Butterfly wraps tables in an always-scrolling .table-wrap. Keep one
    scroll container here, and show its scrollbar only for genuinely wide tables. */

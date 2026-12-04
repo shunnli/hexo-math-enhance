@@ -1,6 +1,6 @@
 # Hexo Math Enhance
 
-Add **math, theorem environments, LaTeX tables, algorithms, and references** to Hexo. MathJax 4 renders formulas to SVG at build time, with equation numbering, cross-references, and centered navigation.
+Add **math, theorem environments, LaTeX figures, tables, algorithms, and references** to Hexo. MathJax 4 renders formulas to SVG at build time, with equation numbering, cross-references, and centered navigation.
 
 [Syntax guide](SYNTAX.md) · [Quickstart](examples/quickstart/quickstart.md)
 
@@ -73,7 +73,7 @@ npx math-enhance-check source/_posts/example.md
 
 Accepts multiple files or directories; directories are searched recursively for Markdown files. Each failure prints the file path and renderer error, including source line numbers when available. Checking continues after failures and ends with a summary. Exit code is `0` on success and `1` on errors (including missing inputs or no Markdown files).
 
-The checker uses the plugin renderer to validate statements, tables, algorithms, citations, external bibliography files, and TeX. It checks every selected article regardless of `math_enhance`, skips YAML front matter while preserving line offsets, and uses default plugin settings rather than loading Hexo configuration. It does not validate front matter contents or guarantee detection of typos parsed as ordinary text. No site output is written.
+The checker uses the plugin renderer to validate statements, figures, tables, algorithms, citations, external bibliography files, and TeX. It checks every selected article regardless of `math_enhance`, skips YAML front matter while preserving line offsets, and uses default plugin settings rather than loading Hexo configuration. It does not validate front matter contents or guarantee detection of typos parsed as ordinary text. No site output is written.
 
 ## ✍️ Writing
 
@@ -120,6 +120,47 @@ Override the CSS variables in your theme's custom stylesheet to adjust the appea
   --statement-tint: 8%;
 }
 ```
+
+### Figures and subfigures
+
+Insert an existing image with a numbered caption and cross-reference:
+
+```latex
+See Figure \ref{fig:diagram}.
+
+{% begin figure %}
+\centering
+\includegraphics[width=0.8\linewidth]{/images/diagram.svg}
+\caption{A diagram with inline math $x^2$}
+\label{fig:diagram}
+{% end figure %}
+```
+
+For side-by-side images, put `subfigure` environments inside the figure:
+
+```latex
+See Figure \ref{fig:pair}, especially \ref{fig:left}.
+
+{% begin figure %}
+\begin{subfigure}{0.48\textwidth}
+\includegraphics[width=1\linewidth]{/images/left.svg}
+\caption{Left view}
+\label{fig:left}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\textwidth}
+\includegraphics[width=1\linewidth]{/images/right.svg}
+\caption{Right view}
+\label{fig:right}
+\end{subfigure}
+\caption{Comparison of two views}
+\label{fig:pair}
+{% end figure %}
+```
+
+Figure captions appear below images and are numbered independently of tables and algorithms. Subcaptions display `(a)`, `(b)`, etc.; `\ref{fig:left}` displays `1(a)`. Subfigure groups require an overall caption, and each label requires a caption. Images sit side by side when space permits and stack on screens at most 600px wide.
+
+Use browser-supported images such as SVG, PNG, JPEG, or WebP; PDF/EPS conversion and TikZ are not supported. Image paths follow browser URL rules. Captions support inline math, text formatting, and `\ref` cross-references, but not bibliography citations (`[@key]` or `\cite`). See the [figure syntax guide](SYNTAX.md#figures) for supported widths and other limits.
 
 ### Tables and algorithms
 
