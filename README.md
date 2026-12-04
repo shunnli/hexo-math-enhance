@@ -62,6 +62,19 @@ math_enhance: true
 
 Use booleans without quotes.
 
+## 🔍 Syntax checking
+
+After installation, check articles without generating the site:
+
+```sh
+npx math-enhance-check source/_posts
+npx math-enhance-check source/_posts/example.md
+```
+
+Accepts multiple files or directories; directories are searched recursively for Markdown files. Each failure prints the file path and renderer error, including source line numbers when available. Checking continues after failures and ends with a summary. Exit code is `0` on success and `1` on errors (including missing inputs or no Markdown files).
+
+The checker uses the plugin renderer to validate statements, tables, algorithms, citations, external bibliography files, and TeX. It checks every selected article regardless of `math_enhance`, skips YAML front matter while preserving line offsets, and uses default plugin settings rather than loading Hexo configuration. It does not validate front matter contents or guarantee detection of typos parsed as ordinary text. No site output is written.
+
 ## ✍️ Writing
 
 ### Mathematics

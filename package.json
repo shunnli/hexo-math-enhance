@@ -3,12 +3,13 @@
   "version": "0.1.3",
   "description": "Optional mathematical Markdown rendering for Hexo",
   "main": "index.js",
+  "bin": { "math-enhance-check": "bin/check.cjs" },
   "license": "UNLICENSED",
   "repository": { "type": "git", "url": "git+https://github.com/shunnli/hexo-math-enhance.git" },
   "homepage": "https://github.com/shunnli/hexo-math-enhance#readme",
   "keywords": ["hexo", "markdown", "mathjax", "latex", "biblatex", "theorem"],
   "engines": { "node": ">=22.13.0" },
-  "files": ["index.js", "lib", "core", "assets", "styles.css", "README.md", "SYNTAX.md", "examples/quickstart"],
+  "files": ["index.js", "bin", "lib", "core", "assets", "styles.css", "README.md", "SYNTAX.md", "examples/quickstart"],
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "test:browser": "node test/browser.cjs"
