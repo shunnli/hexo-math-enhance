@@ -23,17 +23,17 @@ The product has two rows; the second can be referenced independently as \(\eqref
 
 ## Energy identity
 
-{% theorem begin Quadratic form of a symmetric matrix %}
+{% begin theorem Quadratic form of a symmetric matrix %}
 Let $A=A^T$. For any $x$ and $y$,
 
 \begin{equation}
 (x+y)^TA(x+y)=x^TAx+2x^TAy+y^TAy.\label{eq:energy}
 \end{equation}
 
-{% proof begin %}
+{% begin proof %}
 Expand the product and use $y^TAx=x^TAy$.
-{% proof end %}
-{% theorem end %}
+{% end proof %}
+{% end theorem %}
 
 The next equation uses a custom tag to test navigation to \(\eqref{eq:custom}\).
 

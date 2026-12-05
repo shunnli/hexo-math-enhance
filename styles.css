@@ -128,6 +128,10 @@
   line-height: 1;
   margin-top: .2em;
 }
+.math-enhance .remark {
+  border-left: 2px solid var(--statement-accent);
+  padding-left: .85em;
+}
 .math-enhance .remark > .statement-title { font-weight: 700; font-style: normal; }
 .math-enhance .note > .statement-title { color: var(--statement-orange); }
 .math-enhance .note > .statement-title::before { content: '\270D\FE0E'; display: inline-block; margin-inline-end: .35em; }
@@ -157,6 +161,7 @@
   .math-enhance .statement { padding: .65em .8em; }
   .math-enhance .proof, .math-enhance .solution,
   .math-enhance .remark, .math-enhance .note { padding: 0; }
+  .math-enhance .remark { padding-left: .85em; }
 }
 .math-enhance .reference-links a { margin-left: .6em; }
 .math-enhance .text-highlight { background: #ffff00; color: #17272c; }

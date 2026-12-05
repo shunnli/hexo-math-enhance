@@ -82,13 +82,13 @@ Define macros inside math expressions for use during the same document render. E
 Opening and closing markers must each occupy their own line. An optional title is treated as plain text:
 
 ```markdown
-{% theorem begin Pythagorean theorem %}
+{% begin theorem Pythagorean theorem %}
 The side lengths of a right triangle satisfy $a^2+b^2=c^2$.
 
-{% proof begin %}
+{% begin proof %}
 Use **Markdown**, lists, blockquotes, and formulas here.
-{% proof end %}
-{% theorem end %}
+{% end proof %}
+{% end theorem %}
 ```
 
 | Kind | Label | Style |
@@ -102,7 +102,7 @@ Use **Markdown**, lists, blockquotes, and formulas here.
 | `problem` | Problem | Pink frame and pale fill |
 | `proof` | Proof | Unboxed, closing square |
 | `solution` | Solution | Unboxed, closing square |
-| `remark` | Remark | Unboxed, bold upright label |
+| `remark` | Remark | Left border spanning the content, bold upright label |
 | `note` | Note | Unboxed, orange label, writing-hand icon and closing diamond |
 
 Replace `theorem` in the example with any kind in the table. Names are lowercase, opening and closing kinds must match, and blocks may be nested. Labels are always English; titles and body text may use other languages. HTML and Markdown in titles are not rendered as rich text.
@@ -259,7 +259,7 @@ A single citation [@sample2026].
 A page locator [@sample2026, pp. 12–14].
 A group of citations [@sample2026; @other2025].
 
-{% bibtex begin %}
+{% begin bibtex %}
 @book{sample2026,
   author = {Doe, Jane},
   title = {Sample Mathematical Notes},
@@ -273,7 +273,7 @@ A group of citations [@sample2026; @other2025].
   journal = {Example Journal},
   year = {2025}
 }
-{% bibtex end %}
+{% end bibtex %}
 ```
 
 ### Citation and reference behavior
@@ -339,3 +339,9 @@ Headings, lists, tables, links, blockquotes, and code fences use standard Markdo
 ## Errors
 
 The renderer API accepts the Markdown body without front matter. Invalid syntax, TeX, bibliography entries, and missing files throw errors. During Hexo rendering the error includes the article path, and some errors include a line number.
+
+## Environment boundary syntax
+
+The default examples use `{% begin NAME %}` and `{% end NAME %}`. All standalone figure, table, algorithm, statement (theorem, proof, etc.), and BibTeX blocks accept both `{% begin NAME %}` and `{% NAME begin %}`. Close them with `{% end NAME %}`, `{% NAME end %}`, or simply `{% end %}`. Opening and closing orders may be mixed. Each marker occupies its own line.
+
+A bare `{% end %}` closes the innermost active environment. An explicit name must match the open environment. Statement titles and table width modes follow the opening marker in either order, for example `{% begin theorem Title %}` or `{% begin table full %}`. For table openings, `begin`, `table`, and the optional `auto` or `full` mode may appear in any order, including `{% begin full table %}` and `{% full table begin %}`. Closing markers accept no arguments. Statements may nest; figure, table, algorithm, and BibTeX bodies do not support nested block environments. Markers in Markdown code blocks remain literal. Inline color markers keep their separate syntax.

@@ -1,3 +1,4 @@
+import { blockMarker } from './block-marker.mjs';
 import { Cite } from '@citation-js/core';
 import '@citation-js/plugin-bibtex';
 import '@citation-js/plugin-csl';
@@ -33,13 +34,22 @@ export function citations({ backlinks = false, title = 'References', links = {},
         state.line = start + 1;
         return true;
       }
-      const marker = line(start).match(/^\{%\s*bibtex\s+(begin|end)\s*%\}\s*$/);
-      if (!marker) return false;
+      const marker = blockMarker(line(start));
+      if (!marker || marker[2] !== 'bibtex') return false;
+      if (marker[3]?.trim()) throw new Error('BibTeX markers do not accept arguments at line ' + (start + 1));
       if (silent) return true;
       if (marker[1] === 'end') throw new Error('Unexpected bibtex end marker at line ' + (start + 1));
       let closing = start + 1;
-      while (closing < end && !/^\{%\s*bibtex\s+end\s*%\}\s*$/.test(line(closing))) closing++;
-      if (closing === end) throw new Error('Unclosed bibtex block at line ' + (start + 1));
+      for (; closing < end; closing++) {
+        if (state.sCount[closing] < state.blkIndent && line(closing).trim()) throw new Error('Unclosed bibtex block at line ' + (start + 1));
+        const boundary = blockMarker(line(closing));
+        if (!boundary) continue;
+        if (boundary[1] === 'begin') throw new Error('BibTeX blocks cannot nest at line ' + (closing + 1));
+        if (boundary[2] !== null && boundary[2] !== 'bibtex') throw new Error('Mismatched bibtex end marker at line ' + (closing + 1));
+        if (boundary[3]?.trim()) throw new Error('BibTeX end markers do not accept arguments');
+        break;
+      }
+      if (closing === end || !blockMarker(line(closing))) throw new Error('Unclosed bibtex block at line ' + (start + 1));
       const token = state.push('bibtex', '', 0);
       token.content = Array.from({ length: closing - start - 1 }, (_, i) => line(start + i + 1)).join('\n');
       token.map = [start, closing + 1];

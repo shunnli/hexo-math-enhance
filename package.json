@@ -1,21 +1,49 @@
 {
   "name": "hexo-math-enhance",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Optional mathematical Markdown rendering for Hexo",
   "main": "index.js",
-  "bin": { "math-enhance-check": "bin/check.cjs" },
+  "bin": {
+    "math-enhance-check": "bin/check.cjs"
+  },
   "license": "UNLICENSED",
-  "repository": { "type": "git", "url": "git+https://github.com/shunnli/hexo-math-enhance.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shunnli/hexo-math-enhance.git"
+  },
   "homepage": "https://github.com/shunnli/hexo-math-enhance#readme",
-  "keywords": ["hexo", "markdown", "mathjax", "latex", "biblatex", "theorem"],
-  "engines": { "node": ">=22.13.0" },
-  "files": ["index.js", "bin", "lib", "core", "assets", "styles.css", "README.md", "SYNTAX.md", "examples/quickstart"],
+  "keywords": [
+    "hexo",
+    "markdown",
+    "mathjax",
+    "latex",
+    "biblatex",
+    "theorem"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "files": [
+    "index.js",
+    "bin",
+    "lib",
+    "core",
+    "assets",
+    "styles.css",
+    "README.md",
+    "SYNTAX.md",
+    "examples/quickstart"
+  ],
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "test:browser": "node test/browser.cjs"
   },
-  "peerDependencies": { "hexo": ">=7" },
-  "devDependencies": { "playwright": "1.63.0" },
+  "peerDependencies": {
+    "hexo": ">=7"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  },
   "dependencies": {
     "@citation-js/core": "0.9.0",
     "@citation-js/plugin-bibtex": "0.9.0",

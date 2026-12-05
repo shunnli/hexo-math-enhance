@@ -98,20 +98,20 @@ On devices with a fine pointer and hover support, hover over a display formula f
 ### Theorems and proofs
 
 ```markdown
-{% theorem begin Nonnegative squares %}
+{% begin theorem Nonnegative squares %}
 Every real number $x$ satisfies $x^2\geq 0$.
 
-{% proof begin %}
+{% begin proof %}
 If $x<0$, then $x^2=(-x)^2\geq 0$; the remaining case is immediate.
-{% proof end %}
-{% theorem end %}
+{% end proof %}
+{% end theorem %}
 ```
 
 Environments can nest. Put markers on separate lines; theorems are not numbered automatically. Other environments include `lemma`, `definition`, and `remark`.
 
-Statements keep your theme's fonts by default, with inline headings, thin colored frames, and pale backgrounds inspired by mathematical notes. Set `statement_font` under `math_enhance` in your blog's `_config.yml` to a CSS font-family list, for example `statement_font: 'Georgia, "Times New Roman", serif'`. An empty string (the default) keeps the theme fonts. Fonts must be available on the reader's device or loaded by your theme. This setting does not change MathJax formula fonts. Proofs, solutions, remarks, and notes remain unboxed. Narrow screens use tighter padding; long formulas still scroll within their blocks. Dark colors follow `data-theme="dark"` (including Butterfly), or the system preference when no explicit light/dark theme is set on the root element.
+Statements keep your theme's fonts by default, with inline headings, thin colored frames, and pale backgrounds inspired by mathematical notes. Set `statement_font` under `math_enhance` in your blog's `_config.yml` to a CSS font-family list, for example `statement_font: 'Georgia, "Times New Roman", serif'`. An empty string (the default) keeps the theme fonts. Fonts must be available on the reader's device or loaded by your theme. This setting does not change MathJax formula fonts. Proofs, solutions, and notes remain unboxed. Remarks use a left border to mark their full extent. Narrow screens use tighter padding; long formulas still scroll within their blocks. Dark colors follow `data-theme="dark"` (including Butterfly), or the system preference when no explicit light/dark theme is set on the root element.
 
-Set `statement_border_radius` and `statement_border_width` to nonnegative numbers (pixels, decimals allowed) to adjust all boxed environments. Defaults are square corners and a 1px border; a width of `0` hides the border while retaining the background. Proofs, solutions, remarks, and notes remain unboxed.
+Set `statement_border_radius` and `statement_border_width` to nonnegative numbers (pixels, decimals allowed) to adjust all boxed environments. Defaults are square corners and a 1px border; a width of `0` hides the border while retaining the background. Proofs, solutions, and notes remain unboxed. Remarks use a left border to mark their full extent.
 
 Override the CSS variables in your theme's custom stylesheet to adjust the appearance, for example:
 
@@ -209,14 +209,14 @@ Cite entries with `[@sample2026]` and place bibliography data anywhere in the bo
 **Embed BibTeX / BibLaTeX:**
 
 ```text
-{% bibtex begin %}
+{% begin bibtex %}
 @book{sample2026,
   author = {Doe, Jane},
   title = {Sample Mathematical Notes},
   date = {2026},
   publisher = {Example Press}
 }
-{% bibtex end %}
+{% end bibtex %}
 ```
 
 **Or load a file:**

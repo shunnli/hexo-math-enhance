@@ -1,15 +1,18 @@
+import { blockMarker } from './block-marker.mjs';
+
 // Let the Markdown block parser handle code fences and container indentation.
 export function statements(md, { kinds, renderOpen }) {
   md.block.ruler.before('fence', 'statement', (state, start, end, silent) => {
     if (state.sCount[start] - state.blkIndent >= 4) return false;
     const line = state.src.slice(state.bMarks[start] + state.tShift[start], state.eMarks[start]);
-    const match = line.match(/^\{%\s*(\w+)\s+(begin|end)(?:\s+(.+?))?\s*%\}\s*$/);
-    if (!match || !kinds.includes(match[1])) return false;
+    const match = blockMarker(line);
+    if (!match || (match[2] !== null && !kinds.includes(match[2]))) return false;
     if (silent) return true;
-    const opening = match[2] === 'begin';
+    const opening = match[1] === 'begin';
+    if (!opening && match[3]?.trim()) throw new Error('End markers do not accept a title at line ' + (start + 1));
     const token = state.push(opening ? 'statement_open' : 'statement_close', 'section', opening ? 1 : -1);
     token.block = true;
-    token.meta = { kind: match[1], title: (match[3] || '').trim() };
+    token.meta = { kind: match[2], title: (match[3] || '').trim() };
     token.map = [start, start + 1];
     state.line = start + 1;
     return true;
@@ -29,7 +32,7 @@ export function statements(md, { kinds, renderOpen }) {
         if (!stack.some(item => item.type === 'statement_open')) {
           throw new Error('Unexpected ' + token.meta.kind + ' end marker at line ' + (token.map[0] + 1));
         }
-        if (opening?.type !== 'statement_open' || opening.meta.kind !== token.meta.kind) {
+        if (opening?.type !== 'statement_open' || (token.meta.kind !== null && opening.meta.kind !== token.meta.kind)) {
           throw new Error('Mismatched statement end marker at line ' + (token.map[0] + 1));
         }
         opening.map[1] = token.map[1];

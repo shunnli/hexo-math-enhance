@@ -22,13 +22,13 @@ p &= mv \notag
 
 ## Theorems and proofs
 
-{% theorem begin Nonnegative squares %}
+{% begin theorem Nonnegative squares %}
 Every real number $x$ satisfies $x^2\geq 0$.
 
-{% proof begin %}
+{% begin proof %}
 If $x<0$, then $x^2=(-x)^2\geq 0$; the remaining case is immediate.
-{% proof end %}
-{% theorem end %}
+{% end proof %}
+{% end theorem %}
 
 ## Tables and algorithms
 
@@ -90,14 +90,14 @@ Cite an entry from an external file [@external2026] or one embedded in the body 
 
 {% bibtex file assets/references.bib %}
 
-{% bibtex begin %}
+{% begin bibtex %}
 @book{inline2025,
   author = {Doe, Jane},
   title = {An Embedded Example},
   year = {2025},
   publisher = {Example Press}
 }
-{% bibtex end %}
+{% end bibtex %}
 
 ## Literal code
 

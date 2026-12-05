@@ -1,3 +1,4 @@
+import { blockMarker } from './block-marker.mjs';
 import { escape } from './math-syntax.mjs';
 import { TexReader, stripComments, texText } from './latex-text.mjs';
 
@@ -262,12 +263,11 @@ export function latexBlocks(md) {
     if (!target) throw new Error('Unknown table, algorithm or figure label: ' + key);
     return '<a class="latex-reference" href="#' + target.id + '">' + target.number + '</a>';
   };
-  const marker = /^\{%\s*(begin|end)\s+(table|algorithm|figure)(?:\s+([^%]*?))?\s*%\}\s*$/;
   md.block.ruler.before('fence', 'latex_block', (state, start, end, silent) => {
     if (state.sCount[start] - state.blkIndent >= 4) return false;
     const line = n => state.src.slice(state.bMarks[n] + state.tShift[n], state.eMarks[n]);
-    const match = line(start).match(marker);
-    if (!match) return false;
+    const match = blockMarker(line(start));
+    if (!match || !['table', 'algorithm', 'figure'].includes(match[2])) return false;
     if (silent) return true;
     const kind = match[2];
     let source = '', last = start + 1, closed = false;
@@ -277,10 +277,10 @@ export function latexBlocks(md) {
       if (mode && (kind !== 'table' || !['auto', 'full'].includes(mode))) throw new Error('Only table opening markers accept a width mode: auto or full');
       for (; last < end; last++) {
         if (state.sCount[last] < state.blkIndent && line(last).trim()) break;
-        const boundary = line(last).match(marker);
+        const boundary = blockMarker(line(last));
         if (boundary) {
           if (boundary[1] === 'begin') throw new Error('Table, algorithm and figure blocks cannot nest');
-          if (boundary[2] !== kind) throw new Error('Mismatched end marker: ' + boundary[2]);
+          if ((boundary[2] !== null && boundary[2] !== kind)) throw new Error('Mismatched end marker: ' + boundary[2]);
           if (boundary[3]?.trim()) throw new Error('End markers do not accept a width mode');
           closed = true; break;
         }
